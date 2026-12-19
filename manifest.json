@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "34ca32ce-3249-4da7-b6db-2fe45bc5dfc2",
+    "name": "Merge Versions Plus",
+    "description": "在同一媒体库内按作品标识和季集范围合并版本。提供中文预览、冲突检查、定向分离和作品、目录排除名单。",
+    "overview": "电影与剧集多版本管理，支持合并预览、定向分离和排除名单。",
+    "owner": "jiemo9527",
+    "category": "General",
+    "versions": [
+      {
+        "version": "0.2.0.0",
+        "changelog": "首次发布。按剧级标识与季集范围严格匹配，支持同库预览、冲突检查、分离并排除。与原版配置独立，请勿同时运行合并任务。",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/jiemo9527/jellyfin-plugin-mergeversions-plus/releases/download/v0.2.0.0/MergeVersionsPlus.zip",
+        "checksum": "a7c8b0d7386d616c796a8592ba707372",
+        "timestamp": "2026-12-19T08:24:11Z"
+      }
+    ]
+  }
+]
