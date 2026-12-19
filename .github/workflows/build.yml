@@ -1,0 +1,43 @@
+name: Build and test
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.405'
+      - run: dotnet build Jellyfin.Plugin.MergeVersions.sln -c Release -p:ContinuousIntegrationBuild=true
+      - run: dotnet test Jellyfin.Plugin.MergeVersions.sln -c Release --no-build
+      - name: Check embedded JavaScript and package only the plugin assembly
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, zipfile
+          project = Path('Jellyfin.Plugin.MergeVersions')
+          html = (project / 'Configuration/configurationpage.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          assert scripts
+          for script in scripts:
+              subprocess.run(['node', '--check'], input=script, text=True, check=True)
+          dll = project / 'bin/Release/net10.0/Jellyfin.Plugin.MergeVersionsPlus.dll'
+          assert dll.stat().st_size > 0
+          with zipfile.ZipFile('MergeVersionsPlus.zip', 'w', zipfile.ZIP_DEFLATED) as package:
+              package.write(dll, dll.name)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MergeVersionsPlus
+          path: MergeVersionsPlus.zip
+          if-no-files-found: error

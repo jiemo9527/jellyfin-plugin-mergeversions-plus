@@ -25,6 +25,15 @@ namespace Jellyfin.Plugin.MergeVersionsPlus
 
         public PluginConfiguration PluginConfiguration => Configuration;
 
+        // Publish a new snapshot only after the serializer has accepted it. A failed
+        // exclusion write must never let a subsequent split go ahead.
+        internal void SaveExclusions(PluginConfiguration next)
+        {
+            SaveConfiguration(next);
+            Configuration = next;
+            ConfigurationChanged?.Invoke(this, next);
+        }
+
         private readonly Guid _id = new Guid("34ca32ce-3249-4da7-b6db-2fe45bc5dfc2");
         public override Guid Id => _id;
 
