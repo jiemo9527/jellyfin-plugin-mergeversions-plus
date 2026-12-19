@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using Jellyfin.Plugin.MergeVersions.Configuration;
+using Jellyfin.Plugin.MergeVersionsPlus.Configuration;
 using MediaBrowser.Controller;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 using MediaBrowser.Common.Plugins;
 
-namespace Jellyfin.Plugin.MergeVersions
+namespace Jellyfin.Plugin.MergeVersionsPlus
 {
     public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages 
     {
@@ -16,16 +16,16 @@ namespace Jellyfin.Plugin.MergeVersions
             Instance = this;
         }
 
-        public override string Name => "Merge Versions";
+        public override string Name => "Merge Versions Plus";
 
         public static Plugin Instance { get; private set; }
 
         public override string Description
-            => "Merge Versions";
+            => "Manage multiple versions of movies and episodes in Jellyfin.";
 
         public PluginConfiguration PluginConfiguration => Configuration;
 
-        private readonly Guid _id = new Guid("f21bbed8-3a97-4d8b-88b2-48aaa65427cb");
+        private readonly Guid _id = new Guid("34ca32ce-3249-4da7-b6db-2fe45bc5dfc2");
         public override Guid Id => _id;
 
         public IEnumerable<PluginPageInfo> GetPages()
@@ -34,7 +34,7 @@ namespace Jellyfin.Plugin.MergeVersions
             {
                 new PluginPageInfo
                 {
-                    Name = "Merge Versions",
+                    Name = Name,
                     EmbeddedResourcePath = GetType().Namespace + ".Configuration.configurationpage.html"
                 }
             };

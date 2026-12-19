@@ -1,55 +1,34 @@
-<h1 align="center">Jellyfin Merge Versions Plugin</h1>
-<h3 align="center">Part of the <a href="https://jellyfin.org">Jellyfin Project</a></h3>
+# Merge Versions Plus
 
-<p align="center">
-Jellyfin Merge Versions plugin is a plugin that automatically groups every repeated movie and episode.
+用于管理 Jellyfin 电影和剧集的多个播放版本。例如，将同一集的 1080p 和 4K 文件放在同一个条目下，播放时再选择版本。
 
-</p>
+> **开发中，尚未发布安装包或订阅源。** 当前仍沿用上游的分集匹配逻辑，同名但不同的剧集可能被误合并。请仅在隔离测试库中试用，不要与原版同时运行自动合并任务。
 
-## Install Process
+## 当前行为
 
+- 电影按 TMDB ID 分组。分集有季号和集号时按剧名、季号、集号和结束集号分组，尚未校验剧级 TMDB ID。
+- 管理员可以在设置页排除媒体库目录，或手动批量合并、分离。电影和剧集的合并任务默认每 24 小时运行一次。
+- 合并与分离调用 Jellyfin 自身的 `VideosController`，无需填写服务器地址或 API 密钥。分离只解除链接版本关系，不拆分 Jellyfin 自动识别的本地版本。
 
-## From Repository
-1. In jellyfin, go to dashboard -> plugins -> Repositories -> add and paste this link https://raw.githubusercontent.com/danieladov/JellyfinPluginManifest/master/manifest.json
-2. Go to Catalog and search for the plugin you want to install
-3. Click on it and install
-4. Restart Jellyfin
+Plus 使用独立的插件 ID、配置文件和计划任务，不会自动继承原版的排除名单。两个插件操作的是同一份媒体库，**配置独立不代表媒体数据隔离**。
 
+## 开发与测试
 
-## From .zip file
-1. Download the .zip file from release page
-2. Extract it and place the .dll file in a folder called ```plugins/Merge Versions``` under  the program data directory or inside the portable install directory
-3. Restart Jellyfin
-
-## User Guide
-1. To merge your movies or episodes you can do it from Schedule task or directly from the configuration of the plugin.
-2. Spliting is only avaible through the configuration
-
-Merge and split use the installed Jellyfin server's native video-version actions. No URL or API key configuration is needed. Manual operations require administrator permissions.
-
-This does not migrate or repair local-version groups created by earlier plugin releases. Split follows Jellyfin's native behavior for linked alternate versions; it does not detach local alternate versions.
-
-Cancellation stops the scan between groups, after the current native operation finishes.
-
-
-
-## Build Process
-1. Clone or download this repository
-2. Ensure you have .NET Core SDK setup and installed
-3. Build plugin with following command.
-```sh
-dotnet publish Jellyfin.Plugin.MergeVersions/Jellyfin.Plugin.MergeVersions.csproj --configuration Release --output bin
-```
-4. Place the resulting .dll file in a folder called ```plugins/Merge versions``` under  the program data directory or inside the portable install directory
-
-## Tests
+使用 .NET 10 SDK，在仓库根目录运行：
 
 ```sh
-dotnet test Jellyfin.Plugin.MergeVersions.sln --configuration Release
+dotnet build Jellyfin.Plugin.MergeVersions.sln -c Release
+dotnet test Jellyfin.Plugin.MergeVersions.sln -c Release --no-build
 ```
 
-The tests cover controller discovery/dispatch using a test double, DI scope lifetime, error handling, authorization requirements, asynchronous completion and cancellation. They do not replace a merge/split smoke test against a Jellyfin test library.
+构建产物为 `Jellyfin.Plugin.MergeVersions/bin/Release/net10.0/Jellyfin.Plugin.MergeVersionsPlus.dll`。测试使用模拟控制器，不代替真实 Jellyfin 测试库中的合并、分离和播放验证。
 
-The adapter discovers `Jellyfin.Api.Controllers.VideosController` through MVC and resolves it from Jellyfin's service container. If Jellyfin changes the action signatures, operations fail with a compatibility error instead of falling back to manual relationship changes.
+## 后续计划
+
+优先校验剧级身份、跳过标识冲突的作品，再增加合并预览、误合并检查和按作品分离并排除。这些功能尚未实现。
+
+## 来源与许可
+
+本项目基于 [danieladov/jellyfin-plugin-mergeversions](https://github.com/danieladov/jellyfin-plugin-mergeversions/tree/49ae79e668e62ef1906180f8c518aa217a297f5b) 独立维护，保留上游提交历史及 [MIT 许可证](LICENSE)，并非 Jellyfin 官方插件。
 
 

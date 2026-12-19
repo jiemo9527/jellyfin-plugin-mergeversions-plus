@@ -6,14 +6,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.MergeVersions.Api
+namespace Jellyfin.Plugin.MergeVersionsPlus.Api
 {
     /// <summary>
-    /// The Merge Versions api controller.
+    /// The Merge Versions Plus API controller.
     /// </summary>
     [ApiController]
     [Authorize(Policy = Policies.RequiresElevation)]
-    [Route("MergeVersions")]
+    [Route("MergeVersionsPlus")]
     [Produces(MediaTypeNames.Application.Json)]
     public class MergeVersionsController : ControllerBase
     {

@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using Jellyfin.Plugin.MergeVersions.Api;
-using Jellyfin.Plugin.MergeVersions.Configuration;
-using Jellyfin.Plugin.MergeVersions.ScheduledTasks;
+using Jellyfin.Plugin.MergeVersionsPlus.Api;
+using Jellyfin.Plugin.MergeVersionsPlus.Configuration;
+using Jellyfin.Plugin.MergeVersionsPlus.ScheduledTasks;
 using MediaBrowser.Common.Api;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Entities;
@@ -17,10 +17,45 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
-namespace Jellyfin.Plugin.MergeVersions.Tests;
+namespace Jellyfin.Plugin.MergeVersionsPlus.Tests;
 
 public class MergeVersionsManagerTests
 {
+    [Fact]
+    public void PlusUsesItsOwnConfigurationAndEmbeddedPage()
+    {
+        var paths = new Mock<IServerApplicationPaths>();
+        paths.SetupGet(p => p.PluginsPath).Returns(AppContext.BaseDirectory);
+        var plugin = new Plugin(paths.Object, Mock.Of<IXmlSerializer>());
+        Assert.Equal("Merge Versions Plus", plugin.Name);
+        Assert.Equal(new Guid("34ca32ce-3249-4da7-b6db-2fe45bc5dfc2"), plugin.Id);
+        Assert.Equal("Jellyfin.Plugin.MergeVersionsPlus.xml", plugin.ConfigurationFileName);
+
+        var page = Assert.Single(plugin.GetPages());
+        Assert.Equal(plugin.Name, page.Name);
+        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream(page.EmbeddedResourcePath);
+        Assert.NotNull(stream);
+        using var reader = new StreamReader(stream);
+        var html = reader.ReadToEnd();
+        Assert.Contains(plugin.Id.ToString(), html);
+        var route = Assert.Single(typeof(MergeVersionsController)
+            .GetCustomAttributes(typeof(RouteAttribute), true).Cast<RouteAttribute>());
+        Assert.Equal("MergeVersionsPlus", route.Template);
+        foreach (var action in new[] { "MergeMovies", "SplitMovies", "MergeEpisodes", "SplitEpisodes" })
+        {
+            Assert.Contains($"{route.Template}/{action}", html);
+        }
+    }
+
+    [Fact]
+    public void PlusUsesIndependentScheduledTaskKeys()
+    {
+        using var manager = CreateManager(true, new Mock<IVideoVersions>());
+        var logger = NullLogger<MergeVersionsManager>.Instance;
+        Assert.Equal("MergeVersionsPlusMovies", new MergeMoviesTask(manager, logger).Key);
+        Assert.Equal("MergeVersionsPlusEpisodes", new MergeEpisodesTask(manager, logger).Key);
+    }
+
     [Theory]
     [InlineData("MergeMovies")]
     [InlineData("SplitMovies")]

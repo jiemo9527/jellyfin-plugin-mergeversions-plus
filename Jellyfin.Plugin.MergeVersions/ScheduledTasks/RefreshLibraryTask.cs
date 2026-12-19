@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.MergeVersions.ScheduledTasks
+namespace Jellyfin.Plugin.MergeVersionsPlus.ScheduledTasks
 {
     public class MergeMoviesTask : IScheduledTask
     {
@@ -46,10 +46,10 @@ namespace Jellyfin.Plugin.MergeVersions.ScheduledTasks
             return Execute(cancellationToken, progress);
         }
 
-        public string Name => "Merge All Movies";
-        public string Key => "MergeMoviesTask";
+        public string Name => "Merge All Movies (Plus)";
+        public string Key => "MergeVersionsPlusMovies";
         public string Description => "Scans all libraries to merge repeated movies";
-        public string Category => "Merge Versions";
+        public string Category => "Merge Versions Plus";
     }
 
     public class MergeEpisodesTask : IScheduledTask
@@ -92,9 +92,9 @@ namespace Jellyfin.Plugin.MergeVersions.ScheduledTasks
             return Execute(cancellationToken, progress);
         }
 
-        public string Name => "Merge All Episodes";
-        public string Key => "MergeEpisodesTask";
+        public string Name => "Merge All Episodes (Plus)";
+        public string Key => "MergeVersionsPlusEpisodes";
         public string Description => "Merges all repeated episodes";
-        public string Category => "Merge Versions";
+        public string Category => "Merge Versions Plus";
     }
 }

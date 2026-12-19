@@ -12,7 +12,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.IO;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.MergeVersions
+namespace Jellyfin.Plugin.MergeVersionsPlus
 {
     public class MergeVersionsManager : IDisposable
     {

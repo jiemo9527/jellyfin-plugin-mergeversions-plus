@@ -1,15 +1,15 @@
 ---
-name: "jellyfin-plugin-mergeVersions"
-guid: "bc4aad2e-d3d0-4725-a5e2-fd07949e5b42"
-version: "5" # Please increment with each pull request
-jellyfin_version: "10.7.0" # The earliest binary-compatible version
-owner: "jellyfin"
-nicename: "Merge Versions"
-description: "Jellyfin Merge Versions plugin is a plugin that automatically groups every repeated movie;"
-overview: "Jellyfin Merge Versions plugin is a plugin that automatically groups every repeated movie;"
+name: "jellyfin-plugin-mergeversions-plus"
+guid: "34ca32ce-3249-4da7-b6db-2fe45bc5dfc2"
+version: "0.1.0.0"
+jellyfin_version: "12.1.0.0"
+owner: "jiemo9527"
+nicename: "Merge Versions Plus"
+description: "Manage multiple versions of movies and episodes in Jellyfin."
+overview: "Merge and split movie and episode versions."
 category: "General"
 artifacts:
-  - "Jellyfin.Plugin.MergeVersions.dll"
+  - "Jellyfin.Plugin.MergeVersionsPlus.dll"
 build_type: "dotnet"
 dotnet_configuration: "Release"
-dotnet_framework: "net5.0"
+dotnet_framework: "net10.0"
