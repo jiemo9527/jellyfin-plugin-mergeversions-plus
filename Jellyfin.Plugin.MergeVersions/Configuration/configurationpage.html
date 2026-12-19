@@ -1,209 +1,359 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="zh-CN">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Merge Versions Plus</title>
 </head>
-
 <body>
-    <div data-role="page" class="page type-interior pluginConfigurationPage tbsConfigurationPage"
-        data-require="emby-input,emby-button">
-        <div data-role="content">
-            <div class="content-primary">
-                <form class="tbsConfigurationPage">
-                    <div class="sectionTitleContainer flex align-items-center">
-                        <h2 class="sectionTitle">Merge Versions Plus</h2>
-                        <a is="emby-linkbutton" class="raised button-alt headerHelpButton emby-button" target="_blank"
-                            href="https://github.com/jiemo9527/jellyfin-plugin-mergeversions-plus">Help</a>
-                    </div>
-                    <div class="verticalSection">
-                        <p>This plugin relies on the TMDb provider
-                            Please make sure it is enabled!</p>
-                        <br />
-                    </div>
-                    <br />
-                    <div>
-                        <h3 class="checkboxListLabel">Select paths to exclude from merging:</h3>
-                        <div id="divTraktLocations" class="paperList checkboxList checkboxList-paperList">
-                        </div>
-                    </div>
-
-
-                    <button is="emby-button" type="button" class="raised button-submit block emby-button"
-                        id="refresh-library" onclick=save()><span>Save</span></button>
-
-                    <button is="emby-button" type="button" class="raised block" id="refresh-library"
-                        onclick=mergeMovies()><span>Merge All Movies</span></button>
-                    <button is="emby-button" type="button" class="raised block" id="split-library"
-                        onclick=splitMovies()><span>Split All Movies</span></button>
-                    <button is="emby-button" type="button" class="raised block" id="split-library"
-                        onclick=mergeEpisodes()><span>Merge All Episodes</span></button>
-                    <button is="emby-button" type="button" class="raised block" id="split-library"
-                        onclick=splitEpisodes()><span>Split All Episodes</span></button>
-                </form>
+<div id="mvpPage" data-role="page" class="page type-interior pluginConfigurationPage" lang="zh-CN"
+     data-plugin-id="34ca32ce-3249-4da7-b6db-2fe45bc5dfc2">
+    <style>
+        #mvpPage { --edge: #8694aa55; --accent: #00a4dc; --wash: #7393af12; }
+        #mvpPage .mvp { max-width: 66rem; margin: auto; padding: 1.2rem 4% 4rem; line-height: 1.55; overflow-wrap: anywhere; }
+        #mvpPage [hidden] { display: none !important; }
+        #mvpPage h2, #mvpPage h3, #mvpPage p { margin: 0; }
+        #mvpPage h3 { font-size: 1.08rem; margin-bottom: .35rem; }
+        #mvpPage .bar, #mvpPage .row { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+        #mvpPage .spread, #mvpPage .row { justify-content: space-between; }
+        #mvpPage .row { padding: .9rem 0; border-top: 1px solid var(--edge); }
+        #mvpPage .grow { flex: 1 1 15rem; min-width: 0; }
+        #mvpPage .muted { font-size: .92rem; opacity: .82; }
+        #mvpPage .panel { padding: clamp(.85rem, 2vw, 1.35rem); border: 1px solid var(--edge); border-radius: .9rem; margin: 1rem 0; background: var(--wash); }
+        #mvpPage .panel > .bar, #mvpPage form { margin: .65rem 0; }
+        #mvpPage button, #mvpPage input, #mvpPage select { background: transparent; color: inherit; border: 1px solid var(--edge); border-radius: .55rem; font: inherit; padding: .45rem .85rem; min-height: 44px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+        #mvpPage button, #mvpPage summary, #mvpPage select { cursor: pointer; }
+        #mvpPage button:hover, #mvpPage button[aria-pressed=true] { border-color: var(--accent); background: #00a4dc1d; }
+        #mvpPage button.primary { background: #006e96; color: white; border-color: transparent; }
+        #mvpPage button:disabled { opacity: .55; cursor: default; }
+        #mvpPage :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+        #mvpPage .nav { margin: 1.2rem 0 .5rem; }
+        #mvpPage .badge { padding: .18rem .6rem; border-radius: .4rem; font-size: .86rem; background: #00a4dc22; }
+        #mvpPage .warn { background: #ec9a182e; border-left: 3px solid #d8880e; padding: .45rem .75rem; margin: .4rem 0; }
+        #mvpPage .file { font-size: .88rem; opacity: .8; display: block; white-space: pre-wrap; margin: .15rem 0 .45rem; }
+        #mvpPage .stack { display: grid; gap: .45rem; }
+        #mvpPage .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(23rem,100%),1fr)); }
+        #mvpPage .grid .panel { margin: 0; }
+        #mvpPage select option { color: CanvasText; background: Canvas; }
+        #mvpPage dialog { width: min(29rem, 82vw); box-sizing: border-box; padding: 1.4rem; border-radius: 1rem; border: 1px solid var(--edge); color: CanvasText; background: Canvas; overscroll-behavior: contain; }
+        #mvpPage dialog::backdrop { background: #06111db0; overflow: hidden; overscroll-behavior: contain; }
+        #mvpPage dialog h1 { font-size: 1.2rem; margin: 0 0 .8rem; }
+        #mvpPage dialog p { white-space: pre-line; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
+        #mvpPage dialog form { justify-content: end; margin: 1rem 0 0; }
+        #mvpPage .mvp a { color: inherit; padding: .6rem .25rem; }
+        @media(max-width: 36rem) { #mvpPage .row { align-items: stretch; flex-direction: column; } #mvpPage .row > .grow { flex: auto; } }
+    </style>
+    <div data-role="content">
+        <div class="content-primary mvp">
+            <div class="bar spread">
+                <h2>Merge Versions Plus</h2>
+                <a href="https://github.com/jiemo9527/jellyfin-plugin-mergeversions-plus" target="_blank" rel="noopener noreferrer" aria-label="项目说明（新标签页）">项目说明 ↗</a>
             </div>
+            <nav class="bar nav" aria-label="管理功能">
+                <button type="button" id="mvpBrowse" aria-controls="mvpVersions" aria-pressed="true">版本管理</button>
+                <button type="button" id="mvpRules" aria-controls="mvpExclusions" aria-pressed="false">排除名单</button>
+                <span id="mvpCount" class="badge" hidden></span>
+            </nav>
+            <p id="mvpStatus" role="status" aria-live="polite"></p>
+            <section id="mvpVersions">
+                <div class="panel">
+                    <h3>合并预览</h3>
+                    <p class="muted">仅匹配同库、身份一致的版本。扫描不写入媒体库，已有冲突需手动分离。</p>
+                    <div class="bar">
+                        <label for="mvpType">媒体类型</label>
+                        <select id="mvpType"><option value="episodes">剧集</option><option value="movies">电影</option></select>
+                        <button type="button" class="primary" id="mvpScan">扫描预览</button>
+                    </div>
+                    <div class="bar" id="mvpFilter" hidden>
+                        <label for="mvpQuery">筛选</label><input id="mvpQuery" class="grow" type="search" placeholder="作品名、TMDB、目录或集号">
+                    </div>
+                    <p id="mvpSummary" class="muted"></p>
+                </div>
+                <div id="mvpGroups"></div>
+            </section>
+            <section id="mvpExclusions" hidden>
+                <div class="panel">
+                    <div class="bar spread"><h3>已排除项目</h3><button type="button" id="mvpRefresh">刷新名单</button></div>
+                    <p class="muted">按 Jellyfin 作品 ID 或目录持续排除，仅影响 Plus。添加不会拆开已有版本，移除后下次扫描可再次匹配。</p>
+                    <div id="mvpList"></div>
+                </div>
+                <div class="grid">
+                    <div class="panel">
+                        <form id="mvpFind" class="stack">
+                            <label for="mvpSearch"><strong>搜索作品</strong></label>
+                            <input type="search" required id="mvpSearch" placeholder="电影、剧名或 TMDB ID">
+                            <button type="submit" class="primary">搜索</button>
+                        </form>
+                        <p class="muted">剧集按整部剧排除，包含以后入库的新集。重新建库后请核对 ID。</p>
+                        <div id="mvpResults"></div>
+                    </div>
+                    <div class="panel">
+                        <form id="mvpAdd" class="stack">
+                            <label for="mvpPath"><strong>自定义目录</strong></label>
+                            <input id="mvpPath" required placeholder="Jellyfin 服务器上的完整目录">
+                            <button type="submit">添加目录</button>
+                        </form>
+                        <p class="muted">包含子目录。离线目录也会保留，直到手动移除。</p>
+                        <div id="mvpRoots"></div>
+                    </div>
+                </div>
+            </section>
+            <dialog id="mvpConfirm" aria-labelledby="mvpTitle">
+                <h1 id="mvpTitle"></h1><p id="mvpDetails"></p>
+                <form method="dialog" class="bar"><button value="cancel" autofocus>取消</button><button class="primary" value="yes">确认</button></form>
+            </dialog>
         </div>
-
-
-        <script type="text/javascript">
-
-
-
-
-            var pluginId = "34ca32ce-3249-4da7-b6db-2fe45bc5dfc2";
-
-
-            function mergeMovies() {
-                var request = {
-                    url: ApiClient.getUrl('MergeVersionsPlus/MergeMovies'),
-                    type: 'POST'
-                };
-
-                ApiClient.fetch(request).then(function () {
-                    Dashboard.alert("Merging Movies...");
-                }).catch(function () {
-                    Dashboard.alert({
-                        message: "Unexpected error occurred!"
-                    });
-                });
-            }
-
-            function mergeEpisodes() {
-                var request = {
-                    url: ApiClient.getUrl('MergeVersionsPlus/MergeEpisodes'),
-                    type: 'POST'
-                };
-
-                ApiClient.fetch(request).then(function () {
-                    Dashboard.alert("Merging Episodes...");
-                }).catch(function () {
-                    Dashboard.alert({
-                        message: "Unexpected error occurred!"
-                    });
-                });
-            }
-
-
-            function splitMovies() {
-                var request = {
-                    url: ApiClient.getUrl('MergeVersionsPlus/SplitMovies'),
-                    type: 'POST'
-                };
-                ApiClient.fetch(request).then(function () {
-                    Dashboard.alert("Splitting Movies");
-                }).catch(function () {
-                    Dashboard.alert({
-                        message: "Unexpected error occurred!"
-                    });
-                });
-            }
-
-            function splitEpisodes() {
-                var request = {
-                    url: ApiClient.getUrl('MergeVersionsPlus/SplitEpisodes'),
-                    type: 'POST'
-                };
-                ApiClient.fetch(request).then(function () {
-                    Dashboard.alert("Splitting Episodes");
-                }).catch(function () {
-                    Dashboard.alert({
-                        message: "Unexpected error occurred!"
-                    });
-                });
-            }
-            var config = undefined;
-
-            ApiClient.getPluginConfiguration(pluginId).then(function (savedConfig) {
-                config = savedConfig;
-
-                if (!config) {
-                    config.LocationsExcluded = [];
-                }
-
-                ApiClient.getVirtualFolders().then(function (virtualFolders) {
-                    loadVirtualFolders(config, virtualFolders);
-                });
-
-
-            });
-
-
-
-
-
-
-
-
-            function loadVirtualFolders(config, virtualFolders) {
-                var page = $.mobile.activePage;
-                var html = "";
-                html += '<div data-role="controlgroup">';
-                for (var i = 0, length = virtualFolders.length; i < length; i++) {
-                    var virtualFolder = virtualFolders[i];
-                    html += getFolderHtml(config, virtualFolder, i);
-                }
-                html += '</div>';
-                $('#divTraktLocations', page).html(html).trigger('create');
-
-            }
-
-            function getFolderHtml(currentUserConfig, virtualFolder, index) {
-                var html = "";
-                for (var i = 0, length = virtualFolder.Locations.length; i < length; i++) {
-                    var id = "chkFolder" + index + "_" + i;
-                    var location = virtualFolder.Locations[i];
-                    var isChecked = currentUserConfig.LocationsExcluded.filter(function (current) {
-                        return current.toLowerCase() == location.toLowerCase();
-                    }).length;
-                    var checkedAttribute = isChecked ? 'checked="checked"' : "";
-                    html += '<label><input is="emby-checkbox" class="chkLibrary" type="checkbox" data-mini="true" id="' + id + '" name="' + id + '" data-location="' + location + '" ' + checkedAttribute + ' /><span>' + location + " - " + virtualFolder.Name + '</span></label>';
-                }
-                return html;
-            }
-
-
-            function save() {
-                var folders = $('.chkLibrary:checked').map(function () {
-                    return this.getAttribute('data-location');
-                }).get();
-
-
-
-                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
-                    config.LocationsExcluded = folders;
-                    ApiClient.updatePluginConfiguration(pluginId, config).then(function (res) {
-                        Dashboard.processPluginConfigurationUpdateResult(res);
-                    });
-                });
-
-
-            }
-
-            $('.traktConfigurationPage').on('pageinit', function () {
-                var page = this;
-                $('#traktConfigurationForm', page).on('submit', function () {
-                    save();
-                    return false;
-                });
-            });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        </script>
     </div>
+    <script type="text/javascript">
+    (() => {
+        'use strict';
+        const root = document.currentScript?.closest('#mvpPage') || document.getElementById('mvpPage');
+        if (!root || root.dataset.ready) return;
+        root.dataset.ready = '1';
+        const $ = id => root.querySelector('#mvp' + id);
+        const url = (name, query = {}) => ApiClient.getUrl('MergeVersionsPlus/' + name) +
+            (Object.keys(query).length ? '?' + new URLSearchParams(query) : '');
+        const get = (name, query) => ApiClient.getJSON(url(name, query));
+        const post = (name, data) => ApiClient.fetch({url: url(name), type: 'POST',
+            data: JSON.stringify(data), contentType: 'application/json', dataType: name === 'Apply' ? 'json' : undefined});
+        const movies = () => $('Type').value === 'movies';
+        let report, rules, folders = [], hits = [], busy = false;
+        function el(tag, text, css) {
+            const node = document.createElement(tag);
+            if (text != null) node.textContent = text;
+            if (css) node.className = css;
+            return node;
+        }
+        function button(label, action, css) {
+            const b = el('button', label, css);
+            b.type = 'button';
+            b.onclick = action;
+            return b;
+        }
+        function tell(text, warning = false) {
+            $('Status').textContent = text;
+            $('Status').className = warning ? 'warn' : 'muted';
+        }
+        async function run(operation) {
+            if (busy) return;
+            busy = true;
+            root.setAttribute('aria-busy', 'true');
+            const controls = [...root.querySelectorAll('button, select, input')].filter(x => !x.closest('dialog') && !x.disabled);
+            controls.forEach(x => x.disabled = true);
+            tell('正在读取…');
+            try { await operation(); }
+            catch (e) {
+                const detail = e.status === 409 && typeof e.json === 'function' ? await e.json().catch(() => null) : null;
+                tell(detail?.Message || (e.status === 400 ? '请核对作品或目录格式。' :
+                    '操作或读回失败，可能已有部分更改。请刷新名单并重新扫描后再操作。'), true);
+            } finally {
+                controls.forEach(x => x.disabled = false);
+                root.removeAttribute('aria-busy');
+                busy = false;
+            }
+        }
+        function confirmAction(title, details, operation) {
+            if (busy) return;
+            const dialog = $('Confirm');
+            $('Title').textContent = title;
+            $('Details').textContent = details;
+            dialog.returnValue = '';
+            dialog.onclose = () => { if (dialog.returnValue === 'yes') run(operation); };
+            dialog.showModal();
+        }
+        function show(exclusions) {
+            $('Versions').hidden = exclusions;
+            $('Exclusions').hidden = !exclusions;
+            $('Rules').setAttribute('aria-pressed', String(exclusions));
+            $('Browse').setAttribute('aria-pressed', String(!exclusions));
+            tell('');
+            if (exclusions) run(loadRules);
+        }
+        function title(x) {
+            return (x.Name || '未命名') + (x.Year ? '（' + x.Year + '）' : '') + (x.Tmdb ? ' · TMDB ' + x.Tmdb : '');
+        }
+        function row(parent, label, sub, badge, action) {
+            const container = el('div', null, 'row');
+            const info = el('div', null, 'grow');
+            info.append(el('span', badge, 'badge'), el('strong', ' ' + label));
+            if (sub) info.append(el('span', sub, 'file'));
+            container.append(info, action);
+            parent.append(container);
+        }
+        const kind = work => work.Kind === 'Movie' ? '电影' : '整剧';
+        function renderRules() {
+            const list = $('List');
+            list.replaceChildren();
+            const total = rules.ExcludedWorks.length + rules.LocationsExcluded.length;
+            $('Count').hidden = false;
+            $('Count').textContent = total + ' 项';
+            if (!total) list.append(el('p', '暂无排除项。', 'muted'));
+            for (const work of rules.ExcludedWorks) {
+                row(list, title(work), [work.Path, 'ID: ' + work.Id].filter(Boolean).join('\n'), kind(work),
+                    button('移除', () => change({WorkId: work.Id, Remove: true}, title(work))));
+            }
+            for (const path of rules.LocationsExcluded) {
+                const library = folders.find(f => f.path === path);
+                row(list, library?.name || '自定义目录', path, library ? '媒体库目录' : '目录',
+                    button('移除', () => change({Path: path, Remove: true}, path)));
+            }
+            $('Roots').replaceChildren();
+            for (const f of folders) {
+                if (!rules.LocationsExcluded.includes(f.path)) row($('Roots'), f.name, f.path, '媒体库目录',
+                    button('排除此目录', () => change({Path:f.path}, f.path)));
+            }
+            renderHits();
+        }
+        function renderHits() {
+            $('Results').replaceChildren();
+            for (const work of hits) {
+                const excluded = rules.ExcludedWorks.some(x => x.Id === work.Id);
+                row($('Results'), title(work), work.Path || work.Id, kind(work), excluded ? el('span','已排除','badge') :
+                    button('排除作品', () => change({WorkId:work.Id}, title(work) + '\n' + (work.Path || work.Id))));
+            }
+        }
+        async function loadRules() {
+            const config = await get('Exclusions');
+            rules = {LocationsExcluded:config.LocationsExcluded || [], ExcludedWorks:config.ExcludedWorks || []};
+            renderRules();
+            tell('');
+        }
+        function change(data, label) {
+            const text = data.Remove ? '移除排除项' : '加入排除名单';
+            confirmAction(text, label + (data.Remove ? '\n下次扫描将允许重新匹配。' : '\n现有版本关系不变。'), async () => {
+                invalidate();
+                await post('ChangeExclusion', data);
+                await loadRules();
+                const present = data.WorkId ? rules.ExcludedWorks.some(x => x.Id === data.WorkId) : rules.LocationsExcluded.includes(data.Path);
+                if (present === !!data.Remove) throw Error('not saved');
+                if (!data.Remove && $('Path').value === data.Path) $('Path').value = '';
+                tell(data.Remove ? '已移除排除项。' : '已加入排除名单。');
+            });
+        }
+        function invalidate() {
+            report = null;
+            $('Groups').replaceChildren();
+            $('Summary').textContent = '';
+            $('Filter').hidden = true;
+        }
+        async function scan() {
+            invalidate();
+            tell('正在扫描版本关系，不会写入媒体库…');
+            report = await get('Preview', {movies: movies()});
+            $('Filter').hidden = false;
+            renderGroups();
+            tell('');
+        }
+        function episode(x) {
+            const pad = n => String(n).padStart(2, '0');
+            if (x.Number == null || x.Season == null) return '';
+            return 'S' + pad(x.Season) + 'E' + pad(x.Number) + (x.End > x.Number ? '–E' + pad(x.End) : '');
+        }
+        function apply(groups, split, exclude) {
+            const label = exclude ? '分离并排除' : split ? '分离版本' : '合并版本';
+            const works = new Map(groups.flatMap(g => g.Items.map(x => [x.WorkId, title(x)])));
+            const scope = groups.length === 1 ? episode(groups[0].Items[0]) : '';
+            const detail = groups.length + ' 组 ' + scope + '\n' + [...works.values()].join('\n') + '\n\n' +
+                (exclude ? '先将以上所有作品加入排除名单（剧集按整剧排除），再分离所选组。中途失败仍保留排除。' :
+                 split ? '解除所选组的全部版本链接，不删除文件。符合规则的版本以后可能再次合并。' : '只合并本次列出的版本组。');
+            const keys = groups.map(x => x.Key);
+            confirmAction(label, detail, async () => {
+                invalidate();
+                tell('正在复核并执行…');
+                const result = await post('Apply', {Movies:movies(), Split:split, Exclude:exclude, Groups:keys});
+                await loadRules();
+                await scan();
+                if (result.Count !== keys.length || (exclude && [...works.keys()].some(id => !rules.ExcludedWorks.some(w => w.Id === id)))) throw Error('not verified');
+                tell('已处理 ' + result.Count + ' 组，列表已刷新。');
+            });
+        }
+        function renderGroups() {
+            if (!report) return;
+            const q = $('Query').value.trim().toLowerCase();
+            const match = g => g.Items.some(x => [title(x), x.Path, episode(x)].join(' ').toLowerCase().includes(q));
+            const pending = report.Candidates.filter(match);
+            const linked = report.Linked.filter(match).sort((a,b) => Number(!!b.Warning)-Number(!!a.Warning));
+            $('Summary').textContent = '待合并 ' + pending.length + ' 组 · 已合并 ' + linked.length + ' 组 · 待核对 ' +
+                linked.filter(x => x.Warning).length + ' 组 · 扫描跳过 ' + report.Skipped + ' 项';
+            const dest = $('Groups');
+            dest.replaceChildren();
+            for (const [split, groups] of [[false,pending],[true,linked]]) {
+                if (!groups.length) continue;
+                const panel = el('div', null, 'panel');
+                const head = el('div', null, 'bar spread');
+                head.append(el('h3', (split ? '已合并' : '待合并') + ' · ' + groups.length + ' 组'));
+                if (!split) head.append(button('合并筛选结果', () => apply(groups,false,false)));
+                panel.append(head);
+                const byWork = new Map();
+                for (const g of groups) {
+                    const key = g.CanExclude ? [...new Set(g.Items.map(x => x.WorkId))].sort().join('|') : g.Key;
+                    if (!byWork.has(key)) byWork.set(key, []);
+                    byWork.get(key).push(g);
+                }
+                for (const batch of byWork.values()) {
+                    const group = el('div');
+                    if (split && !movies() && batch.length > 1) {
+                        const actions = el('div', null, 'bar');
+                        actions.append(el('strong', batch[0].Items[0].Name + ' · 同一组作品 ' + batch.length + ' 集'),
+                            button('分离这些集', () => apply(batch,true,false)), button('分离这些集并排除', () => apply(batch,true,true)));
+                        group.append(actions);
+                    }
+                    for (const g of batch) {
+                        const card = el('div',null,'row');
+                        const info = el('div',null,'grow');
+                        if (g.Warning) info.append(el('div',g.Warning,'warn'));
+                        if (g.Excluded) info.append(el('span','已排除','badge'));
+                        for (const item of g.Items) {
+                            info.append(el('strong', title(item) + ' ' + episode(item)),el('span',item.Path,'file'));
+                        }
+                        const actions = el('div',null,'bar');
+                        if (split) {
+                            actions.append(button('分离', () => apply([g],true,false)));
+                            if (g.CanExclude) actions.append(button('分离并排除', () => apply([g],true,true)));
+                            else info.append(el('span','无法确认所属作品，仅支持分离。','muted'));
+                        } else actions.append(button('合并此组', () => apply([g],false,false)));
+                        card.append(info,actions);
+                        group.append(card);
+                    }
+                    panel.append(group);
+                }
+                dest.append(panel);
+            }
+            if (!dest.childElementCount) dest.append(el('p','没有符合条件的版本组。','muted'));
+        }
+        $('Browse').onclick = () => show(false);
+        $('Rules').onclick = () => show(true);
+        $('Refresh').onclick = () => run(loadRules);
+        $('Scan').onclick = () => run(scan);
+        $('Type').onchange = () => { invalidate(); $('Query').value = ''; tell(''); };
+        $('Query').oninput = renderGroups;
+        $('Add').onsubmit = event => {
+            event.preventDefault();
+            const path = $('Path').value;
+            if (path.trim()) change({Path:path},path);
+        };
+        $('Find').onsubmit = event => {
+            event.preventDefault();
+            const query = $('Search').value.trim();
+            if (!query) return;
+            run(async () => {
+                if (!rules) await loadRules();
+                hits = await get('Search', {query});
+                renderHits();
+                tell('找到 ' + hits.length + ' 部作品。');
+            });
+        };
+        async function init() {
+            invalidate();
+            await loadRules();
+            const libraries = await ApiClient.getVirtualFolders();
+            folders = libraries.flatMap(f => (f.Locations || []).map(path => ({name:f.Name,path})));
+            renderRules();
+        }
+        root.addEventListener('pageshow', () => run(init));
+        run(init);
+    })();
+    </script>
+</div>
 </body>
-
 </html>

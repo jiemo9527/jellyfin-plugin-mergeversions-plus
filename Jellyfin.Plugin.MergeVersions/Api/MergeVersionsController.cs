@@ -34,6 +34,50 @@ namespace Jellyfin.Plugin.MergeVersionsPlus.Api
         }
 
         /// <summary>
+        /// Read-only scan, including existing linked version groups.
+        /// </summary>
+        [HttpGet("Preview")]
+        [ResponseCache(NoStore = true)]
+        public ActionResult Preview([FromQuery] bool movies = false)
+            => Ok(_mergeVersionsManager.Preview(movies, HttpContext.RequestAborted));
+
+        [HttpGet("Search")]
+        [ResponseCache(NoStore = true)]
+        public ActionResult Search([FromQuery] string query) => Ok(_mergeVersionsManager.Search(query));
+
+        [HttpGet("Exclusions")]
+        [ResponseCache(NoStore = true)]
+        public ActionResult Exclusions() => Ok(Plugin.Instance.Configuration);
+
+        [HttpPost("ChangeExclusion")]
+        public async Task<ActionResult> ChangeExclusion([FromBody] ExclusionChange request)
+        {
+            try
+            {
+                await _mergeVersionsManager.ChangeExclusionAsync(request, HttpContext.RequestAborted);
+                return NoContent();
+            }
+            catch (SelectionException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("Apply")]
+        public async Task<ActionResult> Apply([FromBody] VersionSelection request)
+        {
+            try
+            {
+                var count = await _mergeVersionsManager.ApplyAsync(request, User, HttpContext.RequestAborted);
+                return Ok(new { Count = count });
+            }
+            catch (SelectionException ex)
+            {
+                return Conflict(new { Message = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// Scans all movies and merges repeated ones.
         /// </summary>
         /// <reponse code="204">Library scan and merge started successfully. </response>
